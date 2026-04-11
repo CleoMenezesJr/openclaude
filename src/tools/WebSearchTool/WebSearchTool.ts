@@ -12,6 +12,7 @@ import { collectCodexCompletedResponse } from '../../services/api/codexShim.js'
 import {
   resolveCodexApiCredentials,
   resolveProviderRequest,
+  supportsStoreParameter,
 } from '../../services/api/providerConfig.js'
 import { buildTool, type ToolDef } from '../../Tool.js'
 import { lazySchema } from '../../utils/lazySchema.js'
@@ -306,7 +307,7 @@ async function runCodexWebSearch(
     tools: [makeCodexWebSearchTool(input)],
     tool_choice: 'required',
     include: ['web_search_call.action.sources'],
-    store: false,
+    ...(supportsStoreParameter(request.baseUrl) ? { store: false } : {}),
     stream: true,
   }
 

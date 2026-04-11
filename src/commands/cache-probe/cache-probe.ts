@@ -1,5 +1,5 @@
 import { getSessionId } from '../../bootstrap/state.js'
-import { resolveProviderRequest } from '../../services/api/providerConfig.js'
+import { resolveProviderRequest, supportsStoreParameter } from '../../services/api/providerConfig.js'
 import type { LocalCommandCall } from '../../types/command.js'
 import { logForDebugging } from '../../utils/debug.js'
 import { isEnvTruthy } from '../../utils/envUtils.js'
@@ -236,7 +236,7 @@ export const call: LocalCommandCall = async (args) => {
       ],
       stream: true,
       ...(noKey ? {} : {
-        store: false,
+        ...(supportsStoreParameter(url) ? { store: false } : {}),
         prompt_cache_key: cacheKey,
         prompt_cache_retention: '24h',
       }),
@@ -252,7 +252,7 @@ export const call: LocalCommandCall = async (args) => {
       stream_options: { include_usage: true },
       max_tokens: 20,
       ...(noKey ? {} : {
-        store: false,
+        ...(supportsStoreParameter(url) ? { store: false } : {}),
         prompt_cache_key: cacheKey,
       }),
     }
@@ -265,7 +265,7 @@ export const call: LocalCommandCall = async (args) => {
     `  transport: ${request.transport}`,
     `  endpoint: ${url}`,
     `  prompt_cache_key: ${noKey ? 'NOT SENT' : cacheKey}`,
-    `  store: ${noKey ? 'NOT SENT' : 'false'}`,
+    `  store: ${noKey ? 'NOT SENT' : supportsStoreParameter(url) ? 'false' : 'OMITTED (unsupported)'}`,
     `  system prompt: ~${Math.round(SYSTEM_PROMPT.length / 4)} tokens`,
     `  delay between calls: ${DELAY_MS}ms`,
   ].join('\n')

@@ -552,3 +552,19 @@ export function getReasoningEffortForModel(model: string): ReasoningEffort | und
   const aliasConfig = CODEX_ALIAS_MODELS[alias]
   return aliasConfig?.reasoningEffort
 }
+// Determine if the provider supports the 'store' parameter for message persistence
+export function supportsStoreParameter(baseUrl: string | undefined): boolean {
+  if (!baseUrl) return false
+  try {
+    const url = new URL(baseUrl)
+    const hostname = url.hostname.toLowerCase()
+    return (
+      hostname === 'api.openai.com' ||
+      hostname.endsWith('.azure.com') ||
+      hostname === 'chatgpt.com' ||
+      hostname === 'api.githubcopilot.com'
+    )
+  } catch {
+    return false
+  }
+}

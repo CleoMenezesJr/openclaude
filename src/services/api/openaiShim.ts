@@ -47,6 +47,7 @@ import {
   resolveCodexApiCredentials,
   resolveProviderRequest,
   getGithubEndpointType,
+  supportsStoreParameter,
 } from './providerConfig.js'
 import { sanitizeSchemaForOpenAICompat } from '../../utils/schemaSanitizer.js'
 import { redactSecretValueForDisplay } from '../../utils/providerProfile.js'
@@ -1187,7 +1188,7 @@ class OpenAIShimMessages {
       model: request.resolvedModel,
       messages: openaiMessages,
       stream: params.stream ?? false,
-      store: false,
+      ...(supportsStoreParameter(request.baseUrl) ? { store: false } : {}),
     }
     // Convert max_tokens to max_completion_tokens for OpenAI API compatibility.
     // Azure OpenAI requires max_completion_tokens and does not accept max_tokens.
@@ -1362,7 +1363,7 @@ class OpenAIShimMessages {
               }>,
             ),
             stream: params.stream ?? false,
-            store: false,
+            ...(supportsStoreParameter(request.baseUrl) ? { store: false } : {}),
           }
 
           if (!Array.isArray(responsesBody.input) || responsesBody.input.length === 0) {

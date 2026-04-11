@@ -1,7 +1,8 @@
 import { APIError } from '@anthropic-ai/sdk'
-import type {
-  ResolvedCodexCredentials,
-  ResolvedProviderRequest,
+import {
+  supportsStoreParameter,
+  type ResolvedCodexCredentials,
+  type ResolvedProviderRequest,
 } from './providerConfig.js'
 import { sanitizeSchemaForOpenAICompat } from './openaiSchemaSanitizer.js'
 import {
@@ -502,7 +503,7 @@ export async function performCodexRequest(options: {
             content: [{ type: 'input_text', text: '' }],
           },
         ],
-    store: false,
+    ...(supportsStoreParameter(options.request.baseUrl) ? { store: false } : {}),
     stream: true,
   }
 
