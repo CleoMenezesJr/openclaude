@@ -23,6 +23,7 @@ import {
 import {
   createAssistantAPIErrorMessage,
   NO_RESPONSE_REQUESTED,
+  INTERRUPT_MESSAGE,
 } from 'src/utils/messages.js'
 import {
   getDefaultMainLoopModelSetting,
@@ -436,6 +437,14 @@ export function getAssistantMessageFromError(
     messagesForAPI?: (UserMessage | AssistantMessage)[]
   },
 ): AssistantMessage {
+  // Normalize Anthropic SDK abort signals as user interruptions
+  if (error instanceof Error && error.message === 'Request was aborted.') {
+    return createAssistantAPIErrorMessage({
+      content: INTERRUPT_MESSAGE,
+      error: 'unknown',
+    })
+  }
+
   // Check for SDK timeout errors
   if (
     error instanceof APIConnectionTimeoutError ||

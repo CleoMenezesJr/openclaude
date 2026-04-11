@@ -623,6 +623,14 @@ async function* queryLoop(
     // it predates the experiment and is already the control-arm baseline.
     const mediaRecoveryEnabled =
       reactiveCompact?.isReactiveCompactEnabled() ?? false
+
+    // Handle interruptions during long-running operations like auto-compaction
+    if (toolUseContext.abortController.signal.aborted) {
+      if (toolUseContext.abortController.signal.reason !== 'interrupt') {
+        yield createUserInterruptionMessage({ toolUse: false })
+      }
+      return { reason: 'aborted_streaming' }
+    }
     if (
       !compactionResult &&
       querySource !== 'compact' &&
